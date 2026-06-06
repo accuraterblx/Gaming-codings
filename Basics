@@ -1,0 +1,145 @@
+name: Gaming Issue Fixer
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  suggest-gaming-fixes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check and reply to gaming issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issueBody = context.payload.issue.body ? context.payload.issue.body.toLowerCase() : "";
+            const issueTitle = context.payload.issue.title ? context.payload.issue.title.toLowerCase() : "";
+            const combinedText = issueTitle + " " + issueBody;
+
+            // Keywords to trigger common gaming troubleshooting steps
+            const commonGamingKeywords = ["crash", "fps", "lag", "freeze", "stutter", "black screen", "launch"];
+
+            if (commonGamingKeywords.some(keyword => combinedText.includes(keyword))) {
+              const fixMessage = `
+              🤖 **Automated Gaming Support Bot** 🤖
+              
+              Thank you for reporting this issue! While our dev team reviews this, here are the standard steps to fix common gaming, performance, or crash issues:
+              
+              * 🛠️ **Update Graphics Drivers:** Ensure your NVIDIA, AMD, or Intel GPU drivers are updated to the latest version.
+              * 📦 **Verify Game Files:** If using Steam or Epic Games, right-click the game -> Properties -> Installed Files -> **Verify integrity of game files**.
+              * ⚡ **Performance Drop/Lag:** Lower your in-game resolution or disable heavy settings like Ray Tracing and V-Sync.
+              * 🛑 **Crashes on Launch:** Try running the game's executable file as an **Administrator** or add it to your Antivirus exclusion list.
+              
+              If none of these work, please reply with your **CPU, GPU, and OS details** so we can debug this faster!
+              `;
+
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: fixMessage
+              });
+            } 
+name: Ultimate Game Issue Solver
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  auto-fix-reply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Analyze Game and Reply with Fix
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = (context.payload.issue.title || "").toLowerCase();
+            const body = (context.payload.issue.body || "").toLowerCase();
+            const text = title + " " + body;
+
+            let reply = "";
+            let labelsToAdd = ["gaming-issue"];
+
+            // 1. CALL OF DUTY FIXES
+            if (text.includes("cod") || text.includes("call of duty") || text.includes("warzone")) {
+              labelsToAdd.push("Call of Duty");
+              reply = `
+              🎮 **Call of Duty Troubleshooting Protocol** 🎮
+              
+              It looks like you are having trouble with Call of Duty/Warzone. Try these verified fixes:
+              * **Clear Battle.net/Steam Cache:** Delete the \`Battle.net\` folder in \`ProgramData\` to clear corrupted shader data.
+              * **Rebuild Shaders:** In the in-game Graphics menu, click **Restart Shader Optimization** and wait for it to hit 100% before queuing.
+              * **Disable Overlays:** Turn off Discord, GeForce Experience, and MSI Afterburner overlays, which frequently cause directX crashes (Error 0x887a0005).
+              `;
+            }
+            
+            // 2. ROBLOX FIXES
+            else if (text.includes("roblox")) {
+              labelsToAdd.push("Roblox");
+              reply = `
+              🧱 **Roblox Troubleshooting Protocol** 🧱
+              
+              It looks like you are having trouble with Roblox. Try these steps:
+              * **Clear Roblox AppData:** Press \`Win + R\`, type \` %localappdata% \`, delete the \`Roblox\` folder, and relaunch to force a clean update.
+              * **Fix Error Code 279/277:** Change your DNS settings to Google DNS (\`8.8.8.8\` and \`8.8.4.4\`) to bypass connection drops.
+              * **Browser vs App:** If the browser launcher fails, install the official Roblox player directly via the Microsoft Store.
+              `;
+            }
+
+            // 3. MINECRAFT FIXES
+            else if (text.includes("minecraft")) {
+              labelsToAdd.push("Minecraft");
+              reply = `
+              ⛏️ **Minecraft Troubleshooting Protocol** ⛏️
+              
+              It looks like you are having trouble with Minecraft. Try these steps:
+              * **Allocate More RAM:** In your Minecraft Launcher -> Installations -> Edit Instance -> More Options. Change \`-Xmx2G\` to \`-Xmx4G\` (or higher depending on your PC RAM).
+              * **Update Java Runtime:** Download and install the latest Java x64 SDK if you are running heavily modded Forge/Fabric profiles.
+              * **Incompatible Software:** Disable Discord's screen-share hook if you are experiencing sudden window freezes on launch.
+              `;
+            }
+
+            // 4. VALORANT FIXES
+            else if (text.includes("valorant") || text.includes("vanguard")) {
+              labelsToAdd.push("Valorant");
+              reply = `
+              🎯 **Valorant / Vanguard Troubleshooting Protocol** 🎯
+              
+              It looks like you are having trouble with Valorant. Try these steps:
+              * **Vanguard Service Fix:** Press \`Win + R\`, type \`services.msc\`, find **vgc**, right-click it, change Startup Type to **Automatic**, and click **Start**.
+              * **VAN 9001 / Secure Boot:** Ensure **TPM 2.0** and **Secure Boot** are enabled in your computer's BIOS settings (Required by Vanguard on Windows 11).
+              * **Clean Reinstall Vanguard:** Uninstall Riot Vanguard from your system apps, restart your PC, and launch Valorant to reinstall it cleanly.
+              `;
+            }
+
+            // 5. GENERAL/OTHER GAMES FALLBACK
+            else if (text.includes("crash") || text.includes("fps") || text.includes("game")) {
+              reply = `
+              🕹️ **General Gaming Support Protocol** 🕹️
+              
+              We detected a generic gaming or performance problem. Try these universal fixes:
+              * **GPU Driver Clean Install:** Use DDU (Display Driver Uninstaller) to wipe old drivers, then install the newest Nvidia/AMD release.
+              * **Turn off V-Sync & HAGS:** Disable V-Sync in-game, and toggle Hardware-Accelerated GPU Scheduling in Windows settings to fix stuttering.
+              `;
+            }
+
+            // If a match was found, post the comment and apply the labels
+            if (reply !== "") {
+              const greeting = `🤖 **Automated Gaming Support Bot** 🤖\n\nThanks for submitting context about your issue! `;
+              
+              // Post the specific fix comment
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: greeting + reply
+              });
+
+              // Automatically categorize the issue using tags
+              await github.rest.issues.addLabels({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                labels: labelsToAdd
+              });
+            }
+
